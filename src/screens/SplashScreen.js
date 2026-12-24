@@ -15,17 +15,21 @@ export default function SplashScreen({ navigation }) {
       Animated.spring(scale, { toValue: 1, friction: 5, useNativeDriver: true }),
     ]).start();
 
-    Animated.loop(
+    const loop = Animated.loop(
       Animated.timing(shimmer, {
         toValue: 1,
         duration: 1600,
         easing: Easing.inOut(Easing.ease),
         useNativeDriver: true,
       })
-    ).start();
+    );
+    loop.start();
 
     const t = setTimeout(() => navigation.replace('Main'), 2500);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      loop.stop();
+    };
   }, [navigation, opacity, scale, shimmer]);
 
   const shimmerOpacity = shimmer.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0.4, 1, 0.4] });

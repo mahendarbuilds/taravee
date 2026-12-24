@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme';
-import { api } from '../api';
+import { api, listingId } from '../api';
+import { canonicalCategory, categoryMatches } from '../categories';
 import ProductCard from '../components/ProductCard';
 import { Loader, ErrorRetry } from '../components/ui';
 
 const PAGE = 8;
 
-export default function ShopScreen({ navigation }) {
+export default function ShopScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
   const cardWidth = (width - 18 * 2 - 14) / 2;
 
@@ -20,6 +21,7 @@ export default function ShopScreen({ navigation }) {
   const [category, setCategory] = useState('');
   const [condition, setCondition] = useState('');
   const [filters, setFilters] = useState({ categories: [], conditions: [] });
+  const [filterError, setFilterError] = useState(false);
   const [visible, setVisible] = useState(PAGE);
 
   const load = useCallback(() => {
@@ -34,15 +36,32 @@ export default function ShopScreen({ navigation }) {
       });
   }, []);
 
+  const loadFilters = useCallback(() => {
+    setFilterError(false);
+    return api
+      .getFilters()
+      .then(setFilters)
+      .catch(() => setFilterError(true));
+  }, []);
+
   useEffect(() => {
     load();
-    api.getFilters().then(setFilters).catch(() => {});
-  }, [load]);
+    loadFilters();
+  }, [load, loadFilters]);
+
+  useEffect(() => {
+    const incoming = route && route.params && route.params.category;
+    if (incoming) setCategory(canonicalCategory(incoming));
+  }, [route && route.params && route.params.category]);
+
+  useEffect(() => {
+    setVisible(PAGE);
+  }, [search, category, condition]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return all.filter((l) => {
-      if (category && l.category !== category) return false;
+      if (category && !categoryMatches(l.category, category)) return false;
       if (condition && l.condition !== condition) return false;
       if (term) {
         const hay = `${l.designer} ${l.title} ${l.category} ${l.primaryColour}`.toLowerCase();
@@ -67,11 +86,11 @@ export default function ShopScreen({ navigation }) {
     <View style={styles.screen}>
       <FlatList
         data={data}
-        keyExtractor={(item) => String(item._id)}
+        keyExtractor={(item) => String(listingId(item))}
         numColumns={2}
         columnWrapperStyle={{ gap: 14, paddingHorizontal: 18 }}
         contentContainerStyle={{ gap: 14, paddingTop: 16, paddingBottom: 30 }}
-        refreshControl={<RefreshControl tintColor={colors.gold} refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
+        refreshControl={<RefreshControl tintColor={colors.gold} refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); loadFilters(); }} />}
         onEndReached={() => setVisible((v) => Math.min(v + PAGE, filtered.length))}
         onEndReachedThreshold={0.4}
         ListHeaderComponent={
@@ -90,10 +109,20 @@ export default function ShopScreen({ navigation }) {
             <View style={styles.filterRow}>
               <Text style={styles.filterLabel}>Category</Text>
             </View>
+            {filterError ? (
+              <Text style={styles.filterWarn} onPress={loadFilters}>
+                Couldn't load filters. Tap to retry.
+              </Text>
+            ) : null}
             <View style={styles.chipRow}>
               <Chip label="All" active={!category} onPress={() => setCategory('')} />
               {filters.categories.map((c) => (
-                <Chip key={c} label={c} active={category === c} onPress={() => setCategory(category === c ? '' : c)} />
+                <Chip
+                  key={c}
+                  label={c}
+                  active={categoryMatches(c, category) || category === c}
+                  onPress={() => setCategory(category === c ? '' : c)}
+                />
               ))}
             </View>
             {filters.conditions.length ? (
@@ -115,7 +144,7 @@ export default function ShopScreen({ navigation }) {
           <ProductCard
             listing={item}
             width={cardWidth}
-            onPress={(l) => navigation.navigate('ProductDetail', { id: l._id, listing: l })}
+            onPress={(l) => navigation.navigate('ProductDetail', { id: listingId(l), listing: l })}
           />
         )}
         ListEmptyComponent={
@@ -150,4 +179,5 @@ const styles = StyleSheet.create({
   chipActive: { borderColor: colors.gold, backgroundColor: 'rgba(201,168,76,0.12)' },
   chipText: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
   empty: { color: colors.muted, fontFamily: fonts.light, textAlign: 'center', marginTop: 40 },
+  filterWarn: { color: colors.goldDeep, fontFamily: fonts.medium, fontSize: 12 },
 });

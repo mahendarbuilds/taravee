@@ -1,7 +1,8 @@
 import React from 'react';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, INSTAGRAM_URL } from '../theme';
+import { openLink } from '../utils/links';
 
 export const APP_HEADER_HEIGHT = 84;
 
@@ -18,7 +19,7 @@ export default function AppHeader() {
       </View>
       <Pressable
         style={styles.igBtn}
-        onPress={() => Linking.openURL(INSTAGRAM_URL)}
+        onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
         hitSlop={8}
         accessibilityLabel="Open Instagram"
       >

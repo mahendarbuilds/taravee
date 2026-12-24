@@ -34,10 +34,11 @@ const navTheme = {
 };
 
 export default function App() {
-  const [fontsLoaded] = useFonts(localFonts);
+  const [fontsLoaded, fontError] = useFonts(localFonts);
 
-  // Keep the native splash feel until fonts are ready
-  if (!fontsLoaded) {
+  // Keep the native splash feel until fonts are ready. If loading fails,
+  // continue with system fonts so the app is never stuck on a blank screen.
+  if (!fontsLoaded && !fontError) {
     return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   }
 

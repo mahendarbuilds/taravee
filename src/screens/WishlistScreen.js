@@ -10,9 +10,9 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme';
-import { api } from '../api';
+import { api, listingId } from '../api';
 import ProductCard from '../components/ProductCard';
-import { GoldButton, Loader, SectionHeading } from '../components/ui';
+import { GoldButton, Loader, SectionHeading, ErrorRetry } from '../components/ui';
 import { loadWishlist, useWishlist } from '../store/wishlist';
 
 function EmptyWishlist({ onDiscover }) {
@@ -52,9 +52,11 @@ export default function WishlistScreen({ navigation }) {
   const { ids } = useWishlist();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
+    setError(false);
     loadWishlist().then(async (saved) => {
       if (!saved.length) {
         setItems([]);
@@ -63,8 +65,10 @@ export default function WishlistScreen({ navigation }) {
       }
       try {
         const all = await api.getListings();
-        setItems(all.filter((l) => saved.includes(l._id)));
+        const savedKeys = new Set(saved.map((id) => String(id)));
+        setItems(all.filter((l) => savedKeys.has(String(listingId(l)))));
       } catch {
+        setError(true);
         setItems([]);
       } finally {
         setLoading(false);
@@ -77,6 +81,7 @@ export default function WishlistScreen({ navigation }) {
   const goShop = () => navigation.navigate('Shop');
 
   if (loading) return <Loader label="Loading your wishlist…" />;
+  if (error) return <ErrorRetry message="Couldn't load your saved pieces." onRetry={load} />;
 
   if (!items.length) {
     return (
@@ -94,7 +99,7 @@ export default function WishlistScreen({ navigation }) {
     <View style={styles.screen}>
       <FlatList
         data={items}
-        keyExtractor={(i) => String(i._id)}
+        keyExtractor={(i) => String(listingId(i))}
         numColumns={2}
         columnWrapperStyle={styles.gridRow}
         contentContainerStyle={styles.listContent}
@@ -105,7 +110,7 @@ export default function WishlistScreen({ navigation }) {
           <ProductCard
             listing={item}
             width={cardWidth}
-            onPress={(l) => navigation.navigate('ProductDetail', { id: l._id, listing: l })}
+            onPress={(l) => navigation.navigate('ProductDetail', { id: listingId(l), listing: l })}
           />
         )}
       />

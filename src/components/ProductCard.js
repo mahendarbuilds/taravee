@@ -2,12 +2,13 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, fonts } from '../theme';
-import { firstPhoto } from '../api';
+import { firstPhoto, listingId } from '../api';
 import { useWishlist } from '../store/wishlist';
 
 export default function ProductCard({ listing, onPress, width }) {
   const { has, toggle } = useWishlist();
-  const saved = has(listing._id);
+  const id = listingId(listing);
+  const saved = has(id);
   const photo = firstPhoto(listing);
   const sold = listing.status === 'sold';
 
@@ -26,7 +27,13 @@ export default function ProductCard({ listing, onPress, width }) {
             <Text style={styles.soldText}>Found Its Home 🤍</Text>
           </View>
         ) : null}
-        <Pressable onPress={() => toggle(listing._id)} style={styles.heart} hitSlop={8}>
+        <Pressable
+          onPress={() => toggle(id)}
+          style={styles.heart}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+        >
           <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? colors.gold : '#fff'} />
         </Pressable>
       </View>

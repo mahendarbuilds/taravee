@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Dimensions,
   Image,
   Pressable,
   ScrollView,
@@ -8,38 +7,65 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, SHARE_MESSAGE } from '../theme';
-import { api, mediaUrl } from '../api';
-import { GoldButton, Loader, Badge } from '../components/ui';
+import { api, listingId, mediaUrl, normalizeListing } from '../api';
+import { GoldButton, Loader, Badge, ErrorRetry } from '../components/ui';
 import { useWishlist } from '../store/wishlist';
-
-const { width } = Dimensions.get('window');
+import { apiErrorMessage } from '../utils/errors';
 
 export default function ProductDetailScreen({ route, navigation }) {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { id, listing: initial } = route.params || {};
-  const [listing, setListing] = useState(initial || null);
+  const resolvedId = listingId(id) ?? listingId(initial);
+  const [listing, setListing] = useState(initial ? normalizeListing(initial) : null);
   const [loading, setLoading] = useState(!initial);
+  const [error, setError] = useState('');
   const [photoIndex, setPhotoIndex] = useState(0);
   const [showMeasure, setShowMeasure] = useState(false);
   const { has, toggle } = useWishlist();
 
-  useEffect(() => {
-    if (id) api.getListing(id).then(setListing).catch(() => {}).finally(() => setLoading(false));
-  }, [id]);
+  const load = () => {
+    if (resolvedId == null) {
+      setLoading(false);
+      setError('This piece could not be opened.');
+      return;
+    }
+    setError('');
+    if (!listing) setLoading(true);
+    api
+      .getListing(resolvedId)
+      .then(setListing)
+      .catch((err) => {
+        if (!listing) setError(apiErrorMessage(err, 'Could not load this piece.'));
+      })
+      .finally(() => setLoading(false));
+  };
 
-  if (loading || !listing) return <Loader />;
+  useEffect(() => {
+    load();
+    // Reload when the opened listing changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolvedId]);
+
+  if (loading && !listing) return <Loader />;
+  if (!listing) {
+    return <ErrorRetry message={error || 'This piece could not be opened.'} onRetry={load} />;
+  }
 
   const photos = (listing.photos || []).map((p) => mediaUrl(p.url)).filter(Boolean);
-  const saved = has(listing._id);
+  const saved = has(listing);
   const sold = listing.status === 'sold';
   const measurements = listing.measurements || {};
   const measureEntries = Object.entries(measurements).filter(([, v]) => v);
 
   const onShare = () =>
-    Share.share({ message: `${listing.designer} — ${listing.title}\n\n${SHARE_MESSAGE}` });
+    Share.share({ message: `${listing.designer} — ${listing.title}\n\n${SHARE_MESSAGE}` }).catch(() => {});
 
   return (
     <View style={styles.screen}>
@@ -53,18 +79,32 @@ export default function ProductDetailScreen({ route, navigation }) {
             onMomentumScrollEnd={(e) => setPhotoIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
           >
             {photos.length ? (
-              photos.map((uri, i) => <Image key={i} source={{ uri }} style={styles.galleryImg} resizeMode="cover" />)
+              photos.map((uri, i) => (
+                <Image key={i} source={{ uri }} style={[styles.galleryImg, { width, height: width * 1.25 }]} resizeMode="cover" />
+              ))
             ) : (
-              <View style={[styles.galleryImg, styles.ph]}>
+              <View style={[styles.galleryImg, styles.ph, { width, height: width * 1.25 }]}>
                 <Text style={styles.phText}>Taravée</Text>
               </View>
             )}
           </ScrollView>
 
-          <Pressable style={styles.back} onPress={() => navigation.goBack()} hitSlop={10}>
+          <Pressable
+            style={[styles.back, { top: Math.max(insets.top, 12) + 8 }]}
+            onPress={() => navigation.goBack()}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
             <Ionicons name="chevron-back" size={24} color="#fff" />
           </Pressable>
-          <Pressable style={styles.heart} onPress={() => toggle(listing._id)} hitSlop={10}>
+          <Pressable
+            style={[styles.heart, { top: Math.max(insets.top, 12) + 8 }]}
+            onPress={() => toggle(listing)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+          >
             <Ionicons name={saved ? 'heart' : 'heart-outline'} size={22} color={saved ? colors.gold : '#fff'} />
           </Pressable>
 
@@ -92,7 +132,12 @@ export default function ProductDetailScreen({ route, navigation }) {
 
           {/* measurements accordion */}
           {measureEntries.length || listing.size ? (
-            <Pressable style={styles.accordion} onPress={() => setShowMeasure((s) => !s)}>
+            <Pressable
+              style={styles.accordion}
+              onPress={() => setShowMeasure((s) => !s)}
+              accessibilityRole="button"
+              accessibilityLabel="Measurements"
+            >
               <View style={styles.accordionHead}>
                 <Text style={styles.accordionTitle}>Measurements</Text>
                 <Ionicons name={showMeasure ? 'chevron-up' : 'chevron-down'} size={18} color={colors.gold} />
@@ -125,8 +170,13 @@ export default function ProductDetailScreen({ route, navigation }) {
       </ScrollView>
 
       {/* sticky action bar */}
-      <View style={styles.actionBar}>
-        <Pressable style={styles.shareBtn} onPress={onShare}>
+      <View style={[styles.actionBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <Pressable
+          style={styles.shareBtn}
+          onPress={onShare}
+          accessibilityRole="button"
+          accessibilityLabel="Share this piece"
+        >
           <Ionicons name="share-social-outline" size={22} color={colors.gold} />
         </Pressable>
         <GoldButton
@@ -142,11 +192,11 @@ export default function ProductDetailScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  galleryImg: { width, height: width * 1.25, backgroundColor: colors.imagePlaceholder },
+  galleryImg: { backgroundColor: colors.imagePlaceholder },
   ph: { alignItems: 'center', justifyContent: 'center' },
   phText: { color: colors.gold, fontFamily: fonts.heading, fontStyle: 'italic', fontSize: 40 },
-  back: { position: 'absolute', top: 44, left: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
-  heart: { position: 'absolute', top: 44, right: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
+  back: { position: 'absolute', left: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
+  heart: { position: 'absolute', right: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
   dots: { position: 'absolute', bottom: 14, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.5)' },
   body: { padding: 18 },

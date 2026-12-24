@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Image,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,7 +12,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, shadow, radius, INSTAGRAM_URL } from '../theme';
-import { api, firstPhoto } from '../api';
+import { api, firstPhoto, listingId } from '../api';
+import { CATEGORY_DEFS, categoryMatches } from '../categories';
+import { openLink } from '../utils/links';
 import { GoldButton, SectionHeading, Loader, ErrorRetry } from '../components/ui';
 
 const HERO_ASSET = require('../assets/images/hero-bride.jpg');
@@ -27,24 +28,16 @@ const CATEGORY_ASSETS = {
   Accessories: require('../assets/images/cat-acc.jpg'),
 };
 
-const CATEGORY_NAMES = [
-  'Bridal Lehengas',
-  'Designer Sarees',
-  'Sharara Sets',
-  'Western Wear',
-  'Indo-Western',
-  'Accessories',
-];
-
 function buildCategories(listings) {
-  return CATEGORY_NAMES.map((name) => {
-    const inCat = listings.filter((l) => l.category === name);
+  return CATEGORY_DEFS.map((def) => {
+    const inCat = listings.filter((l) => categoryMatches(l.category, def.key));
     const count = inCat.length;
     return {
-      name,
+      name: def.label,
+      key: def.key,
       count: count > 0 ? `${count}+` : '0',
       img: count > 0 ? firstPhoto(inCat[0]) : null,
-      placeholder: CATEGORY_ASSETS[name],
+      placeholder: CATEGORY_ASSETS[def.label],
     };
   });
 }
@@ -112,10 +105,10 @@ export default function HomeScreen({ navigation }) {
   const hero = featured[0] || listings[0];
   const heroImg = hero ? firstPhoto(hero) : null;
 
-  const goShop = () => navigation.navigate('Shop');
+  const goShop = (category) => navigation.navigate('Shop', category ? { category } : undefined);
   const goSell = () => navigation.navigate('Sell');
   const goProduct = (listing) =>
-    navigation.navigate('ProductDetail', { id: listing._id, listing });
+    navigation.navigate('ProductDetail', { id: listingId(listing), listing });
 
   return (
     <ScrollView
@@ -169,7 +162,7 @@ export default function HomeScreen({ navigation }) {
             <GoldButton
               title="Shop Collection"
               icon="arrow-forward"
-              onPress={goShop}
+              onPress={() => goShop()}
               style={styles.heroBtnPrimary}
               labelStyle={styles.cinzelBtn}
             />
@@ -201,7 +194,7 @@ export default function HomeScreen({ navigation }) {
           eyebrow="The Collection"
           title="Currently Available"
           action={
-            <Pressable onPress={goShop} style={styles.viewAll} hitSlop={8}>
+            <Pressable onPress={() => goShop()} style={styles.viewAll} hitSlop={8}>
               <Text style={styles.viewAllText}>VIEW ALL</Text>
               <Ionicons name="arrow-forward" size={12} color={colors.goldDeep} />
             </Pressable>
@@ -222,7 +215,7 @@ export default function HomeScreen({ navigation }) {
               width={scrollCardWidth}
               aspectRatio={3 / 4}
               large
-              onPress={goShop}
+              onPress={() => goShop(c.key)}
             />
           ))}
         </ScrollView>
@@ -239,7 +232,7 @@ export default function HomeScreen({ navigation }) {
               item={c}
               width={gridCardWidth}
               aspectRatio={4 / 5}
-              onPress={goShop}
+              onPress={() => goShop(c.key)}
             />
           ))}
         </View>
@@ -273,7 +266,7 @@ export default function HomeScreen({ navigation }) {
         <GoldButton
           title="@TARAVEE.STUDIO"
           icon="logo-instagram"
-          onPress={() => Linking.openURL(INSTAGRAM_URL)}
+          onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
           style={styles.igCta}
           labelStyle={styles.cinzelBtn}
         />

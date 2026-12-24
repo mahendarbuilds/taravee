@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -16,6 +16,21 @@ import * as ImagePicker from 'expo-image-picker';
 import { colors, fonts, INSTAGRAM_URL } from '../theme';
 import { api } from '../api';
 import { GoldButton } from '../components/ui';
+import { apiErrorMessage } from '../utils/errors';
+import { openLink } from '../utils/links';
+
+function filePart(asset, fallbackName, fallbackType) {
+  return {
+    uri: asset.uri,
+    name: asset.fileName || fallbackName,
+    type: asset.mimeType || fallbackType,
+  };
+}
+
+function isPositiveNumber(value) {
+  const n = Number(String(value).replace(/,/g, ''));
+  return Number.isFinite(n) && n > 0;
+}
 
 const STEPS = ['Seller', 'Piece', 'Condition', 'Photos'];
 
@@ -42,24 +57,33 @@ export default function SubmissionFormScreen({ navigation }) {
   const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
 
   const pick = async (key, video = false) => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: video ? ['videos'] : ['images'],
-      quality: 0.8,
-    });
-    if (!res.canceled && res.assets && res.assets[0]) {
-      const asset = res.assets[0];
-      if (video) setVideo(asset);
-      else setPhotos((p) => ({ ...p, [key]: asset }));
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert('Permission needed', 'Allow photo access so you can attach pictures of your piece.');
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: video ? ['videos'] : ['images'],
+        quality: 0.8,
+      });
+      if (!res.canceled && res.assets && res.assets[0]) {
+        const asset = res.assets[0];
+        if (video) setVideo(asset);
+        else setPhotos((p) => ({ ...p, [key]: asset }));
+      }
+    } catch {
+      setError('Could not open your photo library. Please try again.');
     }
   };
 
   const next = () => {
     setError('');
-    if (step === 0 && (!form.fullName || !form.city)) return setError('Name and city are required');
-    if (step === 1 && (!form.category || !form.designer || !form.primaryColour))
+    if (step === 0 && (!form.fullName.trim() || !form.city.trim())) return setError('Name and city are required');
+    if (step === 1 && (!form.category.trim() || !form.designer.trim() || !form.primaryColour.trim()))
       return setError('Category, designer and colour are required');
-    if (step === 2 && (!form.originalPrice || !form.expectedPrice))
-      return setError('Original and expected price are required');
+    if (step === 2 && (!isPositiveNumber(form.originalPrice) || !isPositiveNumber(form.expectedPrice)))
+      return setError('Enter a valid original and expected price');
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
   };
 
@@ -71,25 +95,19 @@ export default function SubmissionFormScreen({ navigation }) {
     setBusy(true);
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      Object.entries(form).forEach(([k, v]) => fd.append(k, typeof v === 'string' ? v.trim() : v));
       // server requires these — default sensible values
       fd.append('preferredContact', 'instagram');
       Object.entries(photos).forEach(([key, asset]) => {
-        if (asset) {
-          fd.append(key, {
-            uri: asset.uri,
-            name: asset.fileName || `${key}.jpg`,
-            type: 'image/jpeg',
-          });
-        }
+        if (asset) fd.append(key, filePart(asset, `${key}.jpg`, 'image/jpeg'));
       });
       if (video) {
-        fd.append('video', { uri: video.uri, name: video.fileName || 'video.mp4', type: 'video/mp4' });
+        fd.append('video', filePart(video, 'video.mp4', 'video/mp4'));
       }
       await api.submitPiece(fd);
       setDone(true);
     } catch (e) {
-      setError('Could not submit. Please try again or DM us on Instagram.');
+      setError(apiErrorMessage(e, 'Could not submit. Please try again or DM us on Instagram.'));
     } finally {
       setBusy(false);
     }
@@ -105,14 +123,16 @@ export default function SubmissionFormScreen({ navigation }) {
         <Text style={styles.successText}>
           We'll review your piece and reach out on Instagram within 24–48 hours 💛
         </Text>
-        <GoldButton title="Follow us on Instagram" icon="logo-instagram" onPress={() => Linking.openURL(INSTAGRAM_URL)} style={{ marginTop: 22, alignSelf: 'stretch' }} />
-        <Text style={styles.close} onPress={() => navigation.popToTop()}>Done</Text>
+        <GoldButton title="Follow us on Instagram" icon="logo-instagram" onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')} style={{ marginTop: 22, alignSelf: 'stretch' }} />
+        <Pressable onPress={() => navigation.popToTop()} accessibilityRole="button" accessibilityLabel="Done">
+          <Text style={styles.close}>Done</Text>
+        </Pressable>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       {/* progress bar + step indicators */}
       <View style={styles.progressWrap}>
         <View style={styles.progressTrack}>
@@ -154,7 +174,13 @@ export default function SubmissionFormScreen({ navigation }) {
             <Text style={styles.label}>Photos * (front, back, detail)</Text>
             <View style={styles.photoRow}>
               {['photo_front', 'photo_back', 'photo_detail'].map((key) => (
-                <Pressable key={key} style={styles.photoSlot} onPress={() => pick(key)}>
+                <Pressable
+                  key={key}
+                  style={styles.photoSlot}
+                  onPress={() => pick(key)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add ${key.replace('photo_', '')} photo`}
+                >
                   {photos[key] ? (
                     <Image source={{ uri: photos[key].uri }} style={styles.photoImg} />
                   ) : (
@@ -164,7 +190,12 @@ export default function SubmissionFormScreen({ navigation }) {
                 </Pressable>
               ))}
             </View>
-            <Pressable style={styles.videoBtn} onPress={() => pick('video', true)}>
+            <Pressable
+              style={styles.videoBtn}
+              onPress={() => pick('video', true)}
+              accessibilityRole="button"
+              accessibilityLabel="Add a short video"
+            >
               <Ionicons name={video ? 'checkmark-circle' : 'videocam-outline'} size={20} color={colors.gold} />
               <Text style={styles.videoText}>{video ? 'Video selected' : 'Add a short video (optional)'}</Text>
             </Pressable>

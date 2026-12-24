@@ -14,6 +14,9 @@ export function GoldButton({ title, onPress, outline = false, icon, style, label
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.btn,
         outline ? styles.btnOutline : styles.btnFilled,

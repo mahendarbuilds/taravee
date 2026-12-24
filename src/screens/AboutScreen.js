@@ -1,8 +1,9 @@
 import React from 'react';
-import { Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius, shadow, INSTAGRAM_URL } from '../theme';
 import { GoldButton } from '../components/ui';
+import { openLink } from '../utils/links';
 
 const SECTIONS = [
   {
@@ -64,7 +65,7 @@ export default function AboutScreen() {
         title="Follow @taravee.studio"
         icon="logo-instagram"
         labelStyle={cinzelBtn}
-        onPress={() => Linking.openURL(INSTAGRAM_URL)}
+        onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
         style={styles.followBtn}
       />
 

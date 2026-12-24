@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,8 +11,10 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, INSTAGRAM_URL, instagramDmLink } from '../theme';
-import { api } from '../api';
+import { api, listingId } from '../api';
 import { GoldButton } from '../components/ui';
+import { apiErrorMessage } from '../utils/errors';
+import { openLink } from '../utils/links';
 
 export default function PriceRequestScreen({ route, navigation }) {
   const { listing } = route.params || {};
@@ -25,6 +27,10 @@ export default function PriceRequestScreen({ route, navigation }) {
 
   const submit = async () => {
     setError('');
+    if (!listingId(listing)) {
+      setError('This piece is unavailable. Please go back and try again.');
+      return;
+    }
     if (!form.buyerName.trim() || !form.instagramHandle.trim()) {
       setError('Please share your name and Instagram handle 🌸');
       return;
@@ -32,15 +38,15 @@ export default function PriceRequestScreen({ route, navigation }) {
     setBusy(true);
     try {
       await api.createEnquiry({
-        listingId: listing && listing._id,
-        buyerName: form.buyerName,
-        instagramHandle: form.instagramHandle,
-        sizePreference: form.sizePreference,
-        message: form.message,
+        listingId: listingId(listing),
+        buyerName: form.buyerName.trim(),
+        instagramHandle: form.instagramHandle.trim(),
+        sizePreference: form.sizePreference.trim(),
+        message: form.message.trim(),
       });
       setDone(true);
-    } catch {
-      setError('Could not send. Please DM us on Instagram instead 🌸');
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Could not send. Please DM us on Instagram instead 🌸'));
     } finally {
       setBusy(false);
     }
@@ -61,7 +67,7 @@ export default function PriceRequestScreen({ route, navigation }) {
         <GoldButton
           title="Follow us @taravee.studio"
           icon="logo-instagram"
-          onPress={() => Linking.openURL(INSTAGRAM_URL)}
+          onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
           style={{ alignSelf: 'stretch', marginTop: 24 }}
         />
         <Text style={[styles.muted, { marginTop: 18 }]}>Can't wait? DM us directly:</Text>
@@ -69,18 +75,23 @@ export default function PriceRequestScreen({ route, navigation }) {
           title="DM us on Instagram"
           outline
           icon="paper-plane-outline"
-          onPress={() => Linking.openURL(instagramDmLink(listing && `${listing.designer} — ${listing.title}`))}
+          onPress={() =>
+            openLink(
+              instagramDmLink(listing && `${listing.designer} — ${listing.title}`),
+              'Could not open Instagram.'
+            )
+          }
           style={{ alignSelf: 'stretch', marginTop: 10 }}
         />
-        <Text style={styles.close} onPress={() => navigation.popToTop()}>
-          Close 🌸
-        </Text>
+        <Pressable onPress={() => navigation.popToTop()} accessibilityRole="button" accessibilityLabel="Close">
+          <Text style={styles.close}>Close 🌸</Text>
+        </Pressable>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={{ padding: 20 }}>
         <Text style={styles.title}>Interested in this piece? 🌸</Text>
         {listing ? (
