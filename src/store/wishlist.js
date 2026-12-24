@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { listingId } from '../api';
 
 const KEY = 'taravee_wishlist';
 
@@ -7,6 +8,24 @@ const KEY = 'taravee_wishlist';
 const listeners = new Set();
 let cache = [];
 let loaded = false;
+
+function normalizeIds(list) {
+  const seen = new Set();
+  const next = [];
+  (Array.isArray(list) ? list : []).forEach((value) => {
+    const id = listingId(value);
+    if (id == null) return;
+    const key = String(id);
+    if (seen.has(key)) return;
+    seen.add(key);
+    next.push(id);
+  });
+  return next;
+}
+
+function sameId(a, b) {
+  return String(a) === String(b);
+}
 
 async function persist(next) {
   cache = next;
@@ -18,7 +37,7 @@ export async function loadWishlist() {
   if (loaded) return cache;
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    cache = raw ? JSON.parse(raw) : [];
+    cache = normalizeIds(raw ? JSON.parse(raw) : []);
   } catch {
     cache = [];
   }
@@ -27,10 +46,20 @@ export async function loadWishlist() {
 }
 
 export async function toggleWishlist(id) {
+  const resolved = listingId(id);
+  if (resolved == null) return cache;
   await loadWishlist();
-  const next = cache.includes(id) ? cache.filter((x) => x !== id) : [...cache, id];
+  const next = cache.some((x) => sameId(x, resolved))
+    ? cache.filter((x) => !sameId(x, resolved))
+    : [...cache, resolved];
   await persist(next);
   return next;
+}
+
+export function wishlistHas(ids, id) {
+  const resolved = listingId(id);
+  if (resolved == null) return false;
+  return (ids || []).some((x) => sameId(x, resolved));
 }
 
 // React hook
@@ -49,7 +78,7 @@ export function useWishlist() {
   }, []);
 
   const toggle = useCallback((id) => toggleWishlist(id), []);
-  const has = useCallback((id) => ids.includes(id), [ids]);
+  const has = useCallback((id) => wishlistHas(ids, id), [ids]);
 
   return { ids, toggle, has };
 }
