@@ -1,9 +1,9 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, fonts } from '../theme';
 import { firstPhoto, listingId } from '../api';
 import { useWishlist } from '../store/wishlist';
+import { CircleButton } from './ui';
 
 export default function ProductCard({ listing, onPress, width }) {
   const { has, toggle } = useWishlist();
@@ -27,15 +27,15 @@ export default function ProductCard({ listing, onPress, width }) {
             <Text style={styles.soldText}>Found Its Home 🤍</Text>
           </View>
         ) : null}
-        <Pressable
+        <CircleButton
+          icon={saved ? 'heart' : 'heart-outline'}
+          label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+          active={saved}
           onPress={() => toggle(id)}
+          size={36}
+          iconSize={18}
           style={styles.heart}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-        >
-          <Ionicons name={saved ? 'heart' : 'heart-outline'} size={18} color={saved ? colors.gold : '#fff'} />
-        </Pressable>
+        />
       </View>
 
       <View style={styles.body}>
@@ -68,14 +68,7 @@ const styles = StyleSheet.create({
   image: { width: '100%', height: '100%' },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
   placeholderText: { color: colors.gold, fontFamily: fonts.heading, fontStyle: 'italic', fontSize: 22 },
-  heart: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 20,
-    padding: 6,
-  },
+  heart: { position: 'absolute', top: 8, right: 8 },
   soldBadge: {
     position: 'absolute',
     top: 8,

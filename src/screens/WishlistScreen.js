@@ -40,7 +40,6 @@ function EmptyWishlist({ onDiscover }) {
         title="Discover Pieces"
         onPress={onDiscover}
         style={styles.discoverBtn}
-        labelStyle={styles.discoverBtnLabel}
       />
     </View>
   );
@@ -198,12 +197,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  discoverBtnLabel: {
-    fontFamily: fonts.display,
-    letterSpacing: 1.5,
-    textAlign: 'center',
-    width: '100%',
   },
 
   listContent: {

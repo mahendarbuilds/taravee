@@ -42,8 +42,6 @@ const ACCEPTED = [
   'Luxury Accessories',
 ];
 
-const cinzelBtn = { fontFamily: fonts.display, letterSpacing: 1.5 };
-
 export default function SellScreen({ navigation }) {
   const goSubmit = () => navigation.navigate('SubmissionForm');
 
@@ -75,7 +73,6 @@ export default function SellScreen({ navigation }) {
           icon="add-circle-outline"
           onPress={goSubmit}
           style={styles.heroCta}
-          labelStyle={cinzelBtn}
         />
       </View>
 
@@ -127,7 +124,6 @@ export default function SellScreen({ navigation }) {
           title="Submit Your Piece"
           onPress={goSubmit}
           style={styles.bottomCta}
-          labelStyle={cinzelBtn}
         />
       </View>
     </ScrollView>

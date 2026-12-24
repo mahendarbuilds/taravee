@@ -124,9 +124,7 @@ export default function SubmissionFormScreen({ navigation }) {
           We'll review your piece and reach out on Instagram within 24–48 hours 💛
         </Text>
         <GoldButton title="Follow us on Instagram" icon="logo-instagram" onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')} style={{ marginTop: 22, alignSelf: 'stretch' }} />
-        <Pressable onPress={() => navigation.popToTop()} accessibilityRole="button" accessibilityLabel="Done">
-          <Text style={styles.close}>Done</Text>
-        </Pressable>
+        <GoldButton title="Done" outline onPress={() => navigation.popToTop()} style={{ marginTop: 12, alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -184,21 +182,19 @@ export default function SubmissionFormScreen({ navigation }) {
                   {photos[key] ? (
                     <Image source={{ uri: photos[key].uri }} style={styles.photoImg} />
                   ) : (
-                    <Ionicons name="camera-outline" size={26} color={colors.gold} />
+                    <Ionicons name="camera-outline" size={26} color={colors.goldDeep} />
                   )}
                   <Text style={styles.photoLabel}>{key.replace('photo_', '')}</Text>
                 </Pressable>
               ))}
             </View>
-            <Pressable
-              style={styles.videoBtn}
+            <GoldButton
+              title={video ? 'Video selected' : 'Add a video (optional)'}
+              icon={video ? 'checkmark-circle' : 'videocam-outline'}
+              outline
               onPress={() => pick('video', true)}
-              accessibilityRole="button"
-              accessibilityLabel="Add a short video"
-            >
-              <Ionicons name={video ? 'checkmark-circle' : 'videocam-outline'} size={20} color={colors.gold} />
-              <Text style={styles.videoText}>{video ? 'Video selected' : 'Add a short video (optional)'}</Text>
-            </Pressable>
+              style={{ marginTop: 16 }}
+            />
           </>
         )}
 
@@ -236,15 +232,12 @@ const styles = StyleSheet.create({
   label: { color: colors.text, fontFamily: fonts.medium, fontSize: 13, marginBottom: 6 },
   input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.card, color: colors.text, fontFamily: fonts.body, paddingHorizontal: 14, paddingVertical: 12 },
   photoRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  photoSlot: { flex: 1, aspectRatio: 0.8, borderWidth: 1, borderColor: colors.border, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card, overflow: 'hidden' },
-  photoImg: { ...StyleSheet.absoluteFillObject },
-  photoLabel: { color: colors.muted, fontFamily: fonts.light, fontSize: 10, marginTop: 4, textTransform: 'capitalize' },
-  videoBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 14 },
-  videoText: { color: colors.text, fontFamily: fonts.body },
+  photoSlot: { flex: 1, aspectRatio: 0.8, borderWidth: 1, borderColor: colors.gold, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card, overflow: 'hidden' },
+  photoImg: { ...StyleSheet.absoluteFill },
+  photoLabel: { color: colors.goldDeep, fontFamily: fonts.light, fontSize: 10, marginTop: 4, textTransform: 'capitalize' },
   error: { color: '#f87171', fontFamily: fonts.body, marginTop: 14 },
   nav: { flexDirection: 'row', gap: 12, marginTop: 24 },
   checkCircle: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   successTitle: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.gold, marginTop: 20, textAlign: 'center' },
   successText: { color: colors.text, fontFamily: fonts.body, textAlign: 'center', lineHeight: 22, marginTop: 12 },
-  close: { color: colors.muted, fontFamily: fonts.light, marginTop: 22, fontSize: 15 },
 });

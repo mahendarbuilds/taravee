@@ -4,11 +4,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, fonts } from '../theme';
 
-export function GoldButton({ title, onPress, outline = false, icon, style, labelStyle, disabled }) {
-  const flatStyle = StyleSheet.flatten(style) || {};
-  const isFullWidth =
-    flatStyle.alignSelf === 'stretch' || flatStyle.width === '100%' || flatStyle.flex === 1;
-  const borderRadius = flatStyle.borderRadius ?? radius.button;
+// One button style for the whole app: gold gradient pill, or a thin gold outline.
+export function GoldButton({ title, onPress, outline = false, icon, style, disabled }) {
+  const textColor = outline ? colors.goldDeep : colors.text;
+  // Arrows follow the label; every other icon leads it.
+  const trailing = icon === 'arrow-forward';
+  const iconEl = icon ? <Ionicons name={icon} size={16} color={textColor} /> : null;
 
   return (
     <Pressable
@@ -19,9 +20,7 @@ export function GoldButton({ title, onPress, outline = false, icon, style, label
       accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.btn,
-        outline ? styles.btnOutline : styles.btnFilled,
-        isFullWidth && styles.btnFull,
-        { borderRadius, overflow: 'hidden' },
+        outline && styles.btnOutline,
         disabled && { opacity: 0.5 },
         pressed && { opacity: 0.85 },
         style,
@@ -32,32 +31,42 @@ export function GoldButton({ title, onPress, outline = false, icon, style, label
           colors={[colors.goldGradientStart, colors.goldGradientEnd]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFillObject, { borderRadius }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: radius.button }]}
         />
       ) : null}
-      <View style={[styles.btnContent, !icon && styles.btnContentSolo]}>
-        {icon ? (
-          <Ionicons
-            name={icon}
-            size={16}
-            color={outline ? colors.gold : '#FFFFFF'}
-            style={styles.btnIcon}
-          />
-        ) : null}
+      <View style={styles.btnContent}>
+        {trailing ? null : iconEl}
         <Text
-          style={[
-            styles.btnText,
-            { color: outline ? colors.gold : '#FFFFFF' },
-            !icon && styles.btnTextSolo,
-            labelStyle,
-          ]}
+          style={[styles.btnText, { color: textColor }]}
           numberOfLines={1}
-          adjustsFontSizeToFit={!!icon}
-          minimumFontScale={0.85}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
         >
           {title}
         </Text>
+        {trailing ? iconEl : null}
       </View>
+    </Pressable>
+  );
+}
+
+// Round ivory button with a gold ring, for icon-only actions.
+export function CircleButton({ icon, onPress, label, size = 44, iconSize = 20, active, style }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.circle,
+        { width: size, height: size, borderRadius: size / 2 },
+        active && styles.circleActive,
+        pressed && { opacity: 0.85 },
+        style,
+      ]}
+    >
+      <Ionicons name={icon} size={iconSize} color={colors.text} />
     </Pressable>
   );
 }
@@ -120,39 +129,35 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
     paddingVertical: 14,
     paddingHorizontal: 20,
-    minHeight: 48,
+    minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnFull: {
-    alignSelf: 'stretch',
-    width: '100%',
-  },
+  btnOutline: { borderWidth: 1, borderColor: colors.gold, backgroundColor: colors.ivory },
   btnContent: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '100%',
+    gap: 8,
+    maxWidth: '100%',
   },
-  btnContentSolo: {
-    justifyContent: 'center',
-  },
-  btnIcon: { marginRight: 8, flexShrink: 0 },
-  btnFilled: {},
-  btnOutline: { borderWidth: 1.5, borderColor: colors.gold },
   btnText: {
-    fontFamily: fonts.bold,
-    letterSpacing: 0.3,
+    fontFamily: fonts.displayMedium,
+    letterSpacing: 1.5,
     fontSize: 13,
     textTransform: 'uppercase',
     flexShrink: 1,
     textAlign: 'center',
     includeFontPadding: false,
   },
-  btnTextSolo: {
-    flexGrow: 1,
-    textAlign: 'center',
+  circle: {
+    borderWidth: 1,
+    borderColor: colors.gold,
+    backgroundColor: colors.ivory,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  circleActive: { backgroundColor: colors.gold },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   muted: { color: colors.muted, marginTop: 8, fontFamily: fonts.light },
   offline: {

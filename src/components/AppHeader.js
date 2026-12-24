@@ -1,8 +1,8 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Image, StyleSheet, View } from 'react-native';
 import { colors, INSTAGRAM_URL } from '../theme';
 import { openLink } from '../utils/links';
+import { CircleButton } from './ui';
 
 export const APP_HEADER_HEIGHT = 84;
 
@@ -17,14 +17,14 @@ export default function AppHeader() {
           accessibilityLabel="Taravée"
         />
       </View>
-      <Pressable
-        style={styles.igBtn}
+      <CircleButton
+        icon="logo-instagram"
+        label="Open Instagram"
         onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
-        hitSlop={8}
-        accessibilityLabel="Open Instagram"
-      >
-        <Ionicons name="logo-instagram" size={18} color={colors.goldDeep} />
-      </Pressable>
+        size={40}
+        iconSize={20}
+        style={styles.igBtn}
+      />
     </View>
   );
 }
@@ -46,17 +46,5 @@ const styles = StyleSheet.create({
     width: 168,
     height: 86,
   },
-  igBtn: {
-    position: 'absolute',
-    right: 20,
-    top: 18,
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.ivory,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  igBtn: { position: 'absolute', right: 20, top: 18 },
 });

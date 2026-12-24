@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -83,9 +82,7 @@ export default function PriceRequestScreen({ route, navigation }) {
           }
           style={{ alignSelf: 'stretch', marginTop: 10 }}
         />
-        <Pressable onPress={() => navigation.popToTop()} accessibilityRole="button" accessibilityLabel="Close">
-          <Text style={styles.close}>Close 🌸</Text>
-        </Pressable>
+        <GoldButton title="Close 🌸" outline onPress={() => navigation.popToTop()} style={{ alignSelf: 'stretch', marginTop: 10 }} />
       </View>
     );
   }
@@ -139,5 +136,4 @@ const styles = StyleSheet.create({
   checkCircle: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   successTitle: { fontFamily: fonts.headingBold, fontSize: 26, color: colors.gold, marginTop: 20 },
   successText: { color: colors.text, fontFamily: fonts.body, textAlign: 'center', lineHeight: 22, marginTop: 12 },
-  close: { color: colors.muted, fontFamily: fonts.light, marginTop: 24, fontSize: 15 },
 });

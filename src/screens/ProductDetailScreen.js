@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { colors, fonts, SHARE_MESSAGE } from '../theme';
 import { api, listingId, mediaUrl, normalizeListing } from '../api';
-import { GoldButton, Loader, Badge, ErrorRetry } from '../components/ui';
+import { GoldButton, CircleButton, Loader, Badge, ErrorRetry } from '../components/ui';
 import { useWishlist } from '../store/wishlist';
 import { apiErrorMessage } from '../utils/errors';
 
@@ -89,24 +89,19 @@ export default function ProductDetailScreen({ route, navigation }) {
             )}
           </ScrollView>
 
-          <Pressable
-            style={[styles.back, { top: Math.max(insets.top, 12) + 8 }]}
+          <CircleButton
+            icon="chevron-back"
+            label="Go back"
             onPress={() => navigation.goBack()}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="chevron-back" size={24} color="#fff" />
-          </Pressable>
-          <Pressable
-            style={[styles.heart, { top: Math.max(insets.top, 12) + 8 }]}
+            style={[styles.back, { top: Math.max(insets.top, 12) + 8 }]}
+          />
+          <CircleButton
+            icon={saved ? 'heart' : 'heart-outline'}
+            label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+            active={saved}
             onPress={() => toggle(listing)}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={saved ? 'Remove from wishlist' : 'Save to wishlist'}
-          >
-            <Ionicons name={saved ? 'heart' : 'heart-outline'} size={22} color={saved ? colors.gold : '#fff'} />
-          </Pressable>
+            style={[styles.heart, { top: Math.max(insets.top, 12) + 8 }]}
+          />
 
           {photos.length > 1 ? (
             <View style={styles.dots}>
@@ -171,14 +166,7 @@ export default function ProductDetailScreen({ route, navigation }) {
 
       {/* sticky action bar */}
       <View style={[styles.actionBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Pressable
-          style={styles.shareBtn}
-          onPress={onShare}
-          accessibilityRole="button"
-          accessibilityLabel="Share this piece"
-        >
-          <Ionicons name="share-social-outline" size={22} color={colors.gold} />
-        </Pressable>
+        <CircleButton icon="share-social-outline" label="Share this piece" onPress={onShare} size={50} />
         <GoldButton
           title={sold ? 'Found Its Home 🤍' : 'Request Price 💛'}
           disabled={sold}
@@ -195,8 +183,8 @@ const styles = StyleSheet.create({
   galleryImg: { backgroundColor: colors.imagePlaceholder },
   ph: { alignItems: 'center', justifyContent: 'center' },
   phText: { color: colors.gold, fontFamily: fonts.heading, fontStyle: 'italic', fontSize: 40 },
-  back: { position: 'absolute', left: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
-  heart: { position: 'absolute', right: 16, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20, padding: 6 },
+  back: { position: 'absolute', left: 16 },
+  heart: { position: 'absolute', right: 16 },
   dots: { position: 'absolute', bottom: 14, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.5)' },
   body: { padding: 18 },
@@ -227,5 +215,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  shareBtn: { borderWidth: 1.5, borderColor: colors.gold, borderRadius: 50, padding: 12 },
 });

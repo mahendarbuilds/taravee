@@ -78,7 +78,7 @@ export default function ShopScreen({ navigation, route }) {
 
   const Chip = ({ label, active, onPress }) => (
     <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && { color: colors.gold }]}>{label}</Text>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </Pressable>
   );
 
@@ -175,9 +175,10 @@ const styles = StyleSheet.create({
   filterRow: { marginTop: 4 },
   filterLabel: { color: colors.gold, fontFamily: fonts.semiBold, fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 50, paddingHorizontal: 14, paddingVertical: 6 },
-  chipActive: { borderColor: colors.gold, backgroundColor: 'rgba(201,168,76,0.12)' },
-  chipText: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
+  chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 50, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: colors.ivory },
+  chipActive: { borderColor: colors.gold, backgroundColor: colors.gold },
+  chipText: { color: colors.goldDeep, fontFamily: fonts.medium, fontSize: 12 },
+  chipTextActive: { color: colors.text, fontFamily: fonts.bold },
   empty: { color: colors.muted, fontFamily: fonts.light, textAlign: 'center', marginTop: 40 },
   filterWarn: { color: colors.goldDeep, fontFamily: fonts.medium, fontSize: 12 },
 });

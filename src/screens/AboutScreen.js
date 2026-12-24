@@ -36,8 +36,6 @@ const SECTIONS = [
   },
 ];
 
-const cinzelBtn = { fontFamily: fonts.display, letterSpacing: 1.5 };
-
 export default function AboutScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent}>
@@ -64,7 +62,6 @@ export default function AboutScreen() {
       <GoldButton
         title="Follow @taravee.studio"
         icon="logo-instagram"
-        labelStyle={cinzelBtn}
         onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
         style={styles.followBtn}
       />

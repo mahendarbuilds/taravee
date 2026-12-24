@@ -163,12 +163,8 @@ export default function HomeScreen({ navigation }) {
               title="Shop Collection"
               icon="arrow-forward"
               onPress={() => goShop()}
-              style={styles.heroBtnPrimary}
-              labelStyle={styles.cinzelBtn}
             />
-            <Pressable style={styles.glassBtn} onPress={goSell}>
-              <Text style={[styles.glassBtnText, styles.cinzelBtn]}>SELL YOURS</Text>
-            </Pressable>
+            <GoldButton title="Sell Yours" outline onPress={goSell} />
           </View>
         </View>
       </Pressable>
@@ -268,7 +264,6 @@ export default function HomeScreen({ navigation }) {
           icon="logo-instagram"
           onPress={() => openLink(INSTAGRAM_URL, 'Could not open Instagram.')}
           style={styles.igCta}
-          labelStyle={styles.cinzelBtn}
         />
       </View>
     </ScrollView>
@@ -287,7 +282,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     aspectRatio: 3 / 4,
   },
-  heroImg: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  heroImg: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   heroBadge: {
     position: 'absolute',
     top: 16,
@@ -344,26 +339,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     maxWidth: 260,
   },
-  heroActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 20 },
-  heroBtnPrimary: { paddingHorizontal: 18, paddingVertical: 12, minHeight: 44 },
-  glassBtn: {
-    borderRadius: 50,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    backgroundColor: 'rgba(251,249,245,0.82)',
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-  },
-  glassBtnText: {
-    fontSize: 11,
-    color: colors.goldDeep,
-    textTransform: 'uppercase',
-  },
-  cinzelBtn: {
-    fontFamily: fonts.display,
-    letterSpacing: 1.5,
-  },
+  heroActions: { gap: 10, marginTop: 20 },
 
   trustRow: { flexDirection: 'row', gap: 10 },
   trustCard: {
@@ -394,9 +370,19 @@ const styles = StyleSheet.create({
   },
 
   section: {},
-  viewAll: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingBottom: 4 },
+  viewAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: colors.gold,
+    borderRadius: radius.button,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.ivory,
+  },
   viewAllText: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.display,
     fontSize: 11,
     letterSpacing: 1.5,
     color: colors.goldDeep,
@@ -421,7 +407,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.imagePlaceholder,
   },
-  catImg: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%' },
+  catImg: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   catText: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 12 },
   catName: {
     fontFamily: fonts.heading,
