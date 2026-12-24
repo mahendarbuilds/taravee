@@ -26,6 +26,13 @@
     "plugins": [
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Taravee Studio needs photo access so you can submit pictures of your piece.",
+          "cameraPermission": "Taravee Studio needs camera access so you can photograph your piece."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",

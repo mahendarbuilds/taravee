@@ -1,22 +1,19 @@
 # Taravee Studio — Mobile App
 
-Cross-platform React Native (Expo) app for Taravee Studio. Dark royal-luxury theme,
-gold accents, connected to the same MySQL-backed API as the web app.
+Cross-platform React Native (Expo) app for Taravee Studio. Light ivory and gold theme, connected to the same MySQL-backed API as the web app.
 
 ## Run
 
 ```bash
-cd mobile
 npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go (iOS/Android), or press `i` / `a` for a simulator.
+Scan the QR code with Expo Go for SDK 58, or press `i` / `a` for a simulator.
 
 ## API connection
 
-The app talks to the Node/MySQL server. Set the base URL in [src/config.js](src/config.js)
-or via the `EXPO_PUBLIC_API_URL` env var:
+The app talks to the Node/MySQL server. Set the base URL in [src/config.js](src/config.js) or via `EXPO_PUBLIC_API_URL`:
 
 - iOS simulator: `http://localhost:5000/api`
 - Android emulator: `http://10.0.2.2:5000/api`
@@ -26,18 +23,25 @@ or via the `EXPO_PUBLIC_API_URL` env var:
 EXPO_PUBLIC_API_URL=http://192.168.1.20:5000/api npx expo start
 ```
 
+The current default points at the deployed HTTP API. Production store builds should use an HTTPS API URL.
+
 ## Screens
 
-Splash → Bottom tabs (Home · Shop · Sell · Saved · About) with a Product Detail,
-Price Request and multi-step Submission Form in the stack.
+Splash → Bottom tabs (Home · Shop · Sell · Saved · About) with Product Detail, Price Request, and the multi-step Submission Form in the stack.
 
-- **Home** — hero banner, currently-available scroller, category pills, sustainability + Instagram cards
-- **Shop** — search, category/condition filter chips, 2-column grid, pull-to-refresh, infinite scroll
-- **Product Detail** — swipeable gallery, authentication & condition badges, measurements accordion, share sheet, wishlist, Request Price
-- **Price Request** — name / Instagram / size / message → saves to MySQL → success screen + Instagram DM deep link
+- **Home** — hero banner, category scroller, category grid, sustainability + Instagram cards
+- **Shop** — search, category/condition chips, 2-column grid, pull-to-refresh, client paging
+- **Product Detail** — gallery, badges, measurements, share, wishlist, Request Price
+- **Price Request** — name / Instagram / size / message → enquiry API → Instagram DM
 - **Sell** — how-it-works + Submit Your Piece
-- **Submission Form** — multi-step with photo & video pickers and a progress bar
+- **Submission Form** — multi-step with photo and video pickers
 - **Saved** — wishlist stored locally with AsyncStorage
-- **About** — brand story, promise, Instagram link, version
+- **About** — brand story, Instagram link, version
 
-Every price enquiry and DM links to `https://ig.me/m/taravee.studio`.
+## Tests
+
+```bash
+npm test
+```
+
+See `DEPLOYMENT_GUIDE.md` and `TARAVEE_DEVELOPMENT_PROGRESS.md` for release notes and remaining blockers.
