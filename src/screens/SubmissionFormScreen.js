@@ -43,7 +43,7 @@ export default function SubmissionFormScreen({ navigation }) {
 
   const pick = async (key, video = false) => {
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: video ? ImagePicker.MediaTypeOptions.Videos : ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: video ? ['videos'] : ['images'],
       quality: 0.8,
     });
     if (!res.canceled && res.assets && res.assets[0]) {

@@ -7,10 +7,6 @@
     "userInterfaceStyle": "light",
     "scheme": "taravee",
     "backgroundColor": "#FFFFFF",
-    "splash": {
-      "backgroundColor": "#FFFFFF",
-      "resizeMode": "contain"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -30,13 +26,21 @@
     "plugins": [
       "expo-font",
       [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "resizeMode": "contain"
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }
